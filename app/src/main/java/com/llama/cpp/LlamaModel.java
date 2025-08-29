@@ -3,43 +3,33 @@ package com.llama.cpp;
 import java.io.File;
 
 /**
- * Minimal JVM wrapper that llama.cpp JNI can attach to.
- * Method names match what many bindings expose: load / requestCompletionJson / delete.
- * LlamaBridge already knows to look for this class.
+ * Thin Java wrapper whose native methods are implemented via JNI
+ * in app/src/main/cpp/emerald_jni_bridge.cpp.
+ *
+ * Expected JNI symbols:
+ *  - Java_com_llama_cpp_LlamaModel_load
+ *  - Java_com_llama_cpp_LlamaModel_unload
+ *  - Java_com_llama_cpp_LlamaModel_requestCompletionJson
  */
 public class LlamaModel {
 
+    // Loads libjllama.so from your APK's packaged native libs.
     static {
-        // Try a few common library names so we don't guess wrong
-        UnsatisfiedLinkError last = null;
-        String[] libs = {"jllama", "llama", "llamajni"};
-        for (String lib : libs) {
-            try {
-                System.loadLibrary(lib);
-                last = null;
-                break;
-            } catch (UnsatisfiedLinkError e) {
-                last = e;
-            }
-        }
-        if (last != null) throw last;
+        System.loadLibrary("jllama");
     }
 
-    public LlamaModel() { }
+    /** Required public no-arg constructor (used by reflection). */
+    public LlamaModel() {}
 
-    // Convenience overload
-    public void load(File modelFile) {
-        load(modelFile.getAbsolutePath(), 4096,
-                Math.max(1, Runtime.getRuntime().availableProcessors() - 1),
-                128);
-    }
+    /** Load a model from a file on device (e.g. /sdcard/Download/model.gguf). */
+    public native void load(File modelFile);
 
-    // ---- Native entry points (implemented in your jni C++: jllama.cpp) ----
-    public native void load(String modelPath, int nCtx, int nThreads, int batch);
+    /** Release any native resources. */
+    public native void unload();
+
+    /**
+     * Request a completion and return a JSON string:
+     *   {"ok":true, "text":"...", "tokens":123}
+     */
     public native String requestCompletionJson(String prompt, int maxTokens);
-    public native void delete();
-
-    // Optional helpers for callers that expect these names
-    public String generate(String prompt) { return requestCompletionJson(prompt, 128); }
-    public void close() { delete(); }
 }
