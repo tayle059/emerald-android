@@ -1,6 +1,5 @@
 // Imports must be at the top
-import org.gradle.api.tasks.Exec
-import java.io.File
+// (Removed Exec/Maven wiring for llama)
 
 plugins {
     alias(libs.plugins.android.application)
@@ -9,30 +8,19 @@ plugins {
 }
 
 android {
-    namespace = "com.example.emerald"          // ← change if yours is different
+    namespace = "com.quietly.app"
     compileSdk = 34
-    ndkVersion = "26.1.10909125"               // stable with llama.cpp on Android
+    // ndkVersion removed (no native code needed)
 
     defaultConfig {
-        applicationId = "com.example.emerald"  // ← change if needed
+        applicationId = "com.quietly.app"
         minSdk = 28                            // ensures native build targets android-28
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        ndk {
-            abiFilters.clear()
-            abiFilters += listOf("arm64-v8a", "x86_64")
-        }
-
-
-        // Hook CMake (no extra arguments here)
-        externalNativeBuild {
-            cmake {
-                cppFlags += ""
-            }
-        }
+        // No NDK / external native build required
     }
 
     // Jetpack Compose
@@ -45,24 +33,7 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
 
-    // --- java-llama.cpp wiring ---
-    val jllamaLib = rootProject.file("java-llama.cpp")
-
-    // Point CMake to the submodule's CMakeLists.txt
-    externalNativeBuild {
-        cmake {
-            path = jllamaLib.resolve("CMakeLists.txt")
-            // If Studio complains about a specific CMake version, keep only the 'path' line.
-            // version = "3.22.1"
-        }
-    }
-
-    // Include the library’s Java sources so you can call LlamaModel from Kotlin
-    sourceSets {
-        getByName("main") {
-            java.srcDir(jllamaLib.resolve("src/main/java"))
-        }
-    }
+    // No llama submodule or external native build
 
     buildTypes {
         release {
@@ -76,32 +47,7 @@ android {
     }
 }
 
-// ---- Precompile java-llama.cpp helpers (OSInfo etc.) before CMake ----
-val jllamaLibDir = rootProject.file("java-llama.cpp")
-
-fun findMavenExecutable(): String {
-    val isWindows = System.getProperty("os.name").lowercase().contains("windows")
-    val exe = if (isWindows) "mvn.cmd" else "mvn"
-    val candidates = listOfNotNull(
-        System.getenv("MAVEN_HOME")?.let { "$it/bin/$exe" },
-        System.getenv("M2_HOME")?.let { "$it/bin/$exe" },
-        "C:/Tools/apache-maven-3.9.11/bin/$exe",
-        "C:/Tools/apache-maven-3.9.11-bin/apache-maven-3.9.11/bin/$exe"
-    )
-    return candidates.firstOrNull { File(it).exists() } ?: exe
-}
-
-tasks.register<Exec>("compileJavaLlama") {
-    // Skip if already compiled
-    onlyIf { !jllamaLibDir.resolve("target/classes").exists() }
-    workingDir(jllamaLibDir)
-    commandLine(findMavenExecutable(), "-q", "-f", "pom.xml", "compile")
-}
-
-// Ensure all CMake "configure" tasks depend on the Java compile
-tasks.matching { it.name.startsWith("configureCMake") }.configureEach {
-    dependsOn("compileJavaLlama")
-}
+// Removed all Java/Maven/CMake wiring for llama
 
 dependencies {
     implementation(libs.androidx.core.ktx)
@@ -123,3 +69,4 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
 }
+

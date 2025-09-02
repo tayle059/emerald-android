@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Quietly",
+    "slug": "quietly",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "quietly",
+    "userInterfaceStyle": "automatic",
+    "icon": "assets/branding/Quietly_App_Logo.png",
+    "splash": {
+      "resizeMode": "cover",
+      "backgroundColor": "#EAFBF7"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.quietly.app"
+    },
+    "android": {
+      "package": "com.quietly.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#EAFBF7",
+        "foregroundImage": "assets/branding/Quietly_App_Logo.png"
+      }
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}
