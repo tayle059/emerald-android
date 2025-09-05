@@ -6,7 +6,8 @@ import MeditateScreen from 'src/screens/MeditateScreen';
 import BreathingScreen from 'src/screens/BreathingScreen';
 import MusicScreen from 'src/screens/MusicScreen';
 import ProfileScreen from 'src/screens/ProfileScreen';
-import { HomeIcon, MoonIcon, LotusIcon, MusicIcon, UserIcon } from 'src/icons/TabIcons';
+import { HomeIcon, MoonIcon, LotusIcon, MusicIcon, UserIcon, JournalIcon } from 'src/icons/TabIcons';
+import JournalScreen from 'src/screens/JournalScreen';
 import { useTokens, useThemeMode } from 'src/theme/ThemeProvider';
 
 const Tab = createBottomTabNavigator();
@@ -33,6 +34,7 @@ export default function MainTabs() {
       <Tab.Screen name="Sleep" component={SleepScreen} options={{ tabBarIcon: ({ color, size }) => <MoonIcon color={color} size={size} /> }} />
       <Tab.Screen name="Breathe" component={BreathingScreen} options={{ tabBarIcon: ({ color, size }) => <LotusIcon color={color} size={size} /> }} />
       <Tab.Screen name="Music" component={MusicScreen} options={{ tabBarIcon: ({ color, size }) => <MusicIcon color={color} size={size} /> }} />
+      <Tab.Screen name="Journal" component={JournalScreen} options={{ tabBarIcon: ({ color, size }) => <JournalIcon color={color} size={size} /> }} />
       <Tab.Screen name="Profile" component={ProfileScreen} options={{ tabBarIcon: ({ color, size }) => <UserIcon color={color} size={size} /> }} />
     </Tab.Navigator>
   );

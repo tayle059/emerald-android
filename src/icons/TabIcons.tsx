@@ -34,3 +34,9 @@ export const UserIcon = ({ color = '#fff', size = 24 }: Props) => (
   </Svg>
 );
 
+export const JournalIcon = ({ color = '#fff', size = 24 }: Props) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" stroke={color} strokeWidth={1.5} />
+    <Path d="M8 7h8M8 11h8M8 15h6" stroke={color} strokeWidth={1.5} strokeLinecap="round" />
+  </Svg>
+);

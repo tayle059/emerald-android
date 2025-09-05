@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Pressable, View, Animated, StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import Svg, { Defs, RadialGradient as SvgRadialGradient, Stop, Circle, Ellipse } from 'react-native-svg';
 import { useTokens } from 'src/theme/ThemeProvider';
 import * as Haptics from 'expo-haptics';
 import { Accelerometer } from 'expo-sensors';
@@ -154,6 +155,37 @@ export default function LuxBreathButton({ size = 220, onPress, cycle = { inhale:
             end={{ x: 0.8, y: 1 }}
             style={{ flex: 1 }}
           />
+          {/* Spherical shading via radial gradient */}
+          <View style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} pointerEvents="none">
+            <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+              <Defs>
+                <SvgRadialGradient id="bubbleShade" cx="35%" cy="30%" r="65%">
+                  <Stop offset="0%" stopColor="rgba(255,255,255,0.55)" />
+                  <Stop offset="40%" stopColor="rgba(255,255,255,0.20)" />
+                  <Stop offset="80%" stopColor="rgba(0,0,0,0.18)" />
+                  <Stop offset="100%" stopColor="rgba(0,0,0,0.28)" />
+                </SvgRadialGradient>
+                <SvgRadialGradient id="innerShadow" cx="50%" cy="55%" r="75%">
+                  <Stop offset="60%" stopColor="rgba(0,0,0,0)" />
+                  <Stop offset="100%" stopColor="rgba(0,0,0,0.18)" />
+                </SvgRadialGradient>
+              </Defs>
+              <Circle cx={size/2} cy={size/2} r={size/2} fill="url(#bubbleShade)" />
+              {/* Light rim */}
+              <Circle cx={size/2} cy={size/2} r={size/2 - 0.5} stroke="rgba(255,255,255,0.18)" strokeWidth={1} fill="none" />
+              {/* Inner shadow toward bottom-right */}
+              <Circle cx={size/2} cy={size/2} r={size/2} fill="url(#innerShadow)" />
+              {/* Soft reflection streak */}
+              <Ellipse cx={size*0.40} cy={size*0.28} rx={size*0.18} ry={size*0.10} fill="rgba(255,255,255,0.18)" />
+            </Svg>
+          </View>
+          {/* Subtle inner vignette to add depth */}
+          <LinearGradient
+            colors={['rgba(0,0,0,0.15)', 'rgba(0,0,0,0)']}
+            start={{ x: 0.5, y: 1 }}
+            end={{ x: 0.5, y: 0 }}
+            style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: size * 0.6 }}
+          />
           {/* Overlay gradient to color-shift across cycle */}
           <Animated.View style={{ ...StyleSheet.absoluteFillObject as any, opacity: gradientMix }}>
             <LinearGradient
@@ -169,6 +201,33 @@ export default function LuxBreathButton({ size = 220, onPress, cycle = { inhale:
             start={{ x: 0.5, y: 0 }}
             end={{ x: 0.5, y: 1 }}
             style={{ position: 'absolute', top: 0, left: 0, right: 0, height: size * 0.35 }}
+          />
+          {/* Specular highlight dot */}
+          <Animated.View
+            style={{
+              position: 'absolute',
+              top: size * 0.18,
+              left: size * 0.22,
+              width: size * 0.14,
+              height: size * 0.14,
+              borderRadius: (size * 0.14) / 2,
+              backgroundColor: 'rgba(255,255,255,0.55)',
+              opacity: 0.7,
+              transform: [{ translateX: Animated.multiply(pX, 0.15) }, { translateY: Animated.multiply(pY, 0.15) }],
+            }}
+          />
+          {/* Rim light (top-left) and shadow (bottom-right) */}
+          <LinearGradient
+            colors={['rgba(255,255,255,0.25)', 'rgba(255,255,255,0)']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, borderRadius: size / 2 }}
+          />
+          <LinearGradient
+            colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.18)']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, borderRadius: size / 2 }}
           />
           {/* Centered content */}
           <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 }}>

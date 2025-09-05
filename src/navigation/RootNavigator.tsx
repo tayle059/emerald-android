@@ -20,6 +20,7 @@ export type RootStackParamList = {
   MainTabs: undefined;
   FullPlayer: undefined;
   Downloads: undefined;
+  JournalLibrary: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -51,6 +52,7 @@ export default function RootNavigator() {
       <Stack.Screen name="Paywall" component={PaywallScreen} />
       <Stack.Screen name="MainTabs" component={MainTabs} />
       <Stack.Screen name="Downloads" component={DownloadsScreen} options={{ headerShown: true, title: 'Downloads' }} />
+      <Stack.Screen name="JournalLibrary" component={require('src/screens/JournalLibraryScreen').default} options={{ headerShown: true, title: 'Journal Library' }} />
       <Stack.Screen name="FullPlayer" component={FullPlayerScreen} options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
     </Stack.Navigator>
   );

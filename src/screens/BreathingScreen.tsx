@@ -40,6 +40,15 @@ export default function BreathingScreen() {
   const sessionOptions = React.useMemo(() => [1, 3, 5], []);
   const [totalMinutes, setTotalMinutes] = React.useState(1);
 
+  // Apply incoming minutes selection from navigation params
+  React.useEffect(() => {
+    const mins = route.params?.minutes as number | undefined;
+    if (typeof mins === 'number' && [1,3,5].includes(mins)) {
+      setTotalMinutes(mins);
+      setSessionRemaining(mins * 60_000);
+    }
+  }, [route.params]);
+
   const start = React.useCallback(() => {
     if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null; }
     if (tickRef.current) { clearInterval(tickRef.current); tickRef.current = null; }

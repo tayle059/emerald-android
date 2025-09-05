@@ -14,12 +14,13 @@ import AText from 'src/components/AText';
 import { downloadTrackWithProgress, getLocalUri, removeDownload } from 'src/storage/DownloadsStore';
 import Skeleton from 'src/components/Skeleton';
 import { useThemeMode } from 'src/theme/ThemeProvider';
+/* removed duplicate react hooks import */
 import { useToast } from 'src/components/Toast';
 import { Track } from 'src/audio/Track';
 
 export default function HomeScreen() {
   const t = useTokens();
-  const navigation = useNavigation<any>();
+  const nav = useNavigation<any>();
   const player = usePlayer();
   const { mode } = useThemeMode();
   const toast = useToast();
@@ -92,12 +93,70 @@ export default function HomeScreen() {
         style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
       />
       <ScrollView contentContainerStyle={{ padding: t.spacing.xl, paddingBottom: 120 }}>
+        {/* Premium hero: greeting + streak chip */}
+        <View style={{ marginBottom: t.spacing.lg }}>
+          <AText size={22} style={{ marginBottom: 6 }}>
+            {(() => { const h=new Date().getHours(); return h<12? 'Good morning' : h<18? 'Good afternoon' : 'Good evening'; })()}
+          </AText>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <View style={{ paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.10)' }}>
+              <AText variant="xs" color={t.color.textDim}>Keep your streak going ✨</AText>
+            </View>
+          </View>
+        </View>
+
         <SearchBar />
+
+        {/* Daily Session */}
         <SectionHeader title="Daily Session" />
-        <Card style={{ padding: t.spacing.xl, marginBottom: t.spacing.xl }} blurred>
-          <AText size={18} style={{ marginBottom: t.spacing.lg }}>Center yourself in 5 minutes</AText>
-          <Button title="Start" />
+        <Card style={{ padding: 0, marginBottom: t.spacing.xl }} compactShadow>
+          <LinearGradient colors={mode==='light'? ['#8EC5FC','#E0C3FC']: ['#1b3358','#24336C']} start={{x:0,y:0}} end={{x:1,y:1}} style={{ padding: t.spacing.xl, borderRadius: t.radii.lg }}>
+            <AText size={18} style={{ marginBottom: t.spacing.lg }}>Center yourself in 5 minutes</AText>
+            <Button title="Start" onPress={() => nav.navigate('MainTabs', { screen: 'Breathe', params: { minutes: 5, autostart: true } })} />
+          </LinearGradient>
         </Card>
+        
+        {/* Quick actions */}
+        <SectionHeader title="Quick Actions" />
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: t.spacing.xl }}>
+          {[
+            { key: 'breathe', title: 'Breathe', gradient: ['#A1FFCE', '#FAFFD1'], onPress: () => nav.navigate('MainTabs', { screen: 'Breathe' }) },
+            { key: 'journal', title: 'Journal', gradient: ['#8EC5FC', '#E0C3FC'], onPress: () => nav.navigate('MainTabs', { screen: 'Journal' }) },
+            { key: 'music', title: 'Music', gradient: ['#FAD0C4', '#FFD1FF'], onPress: () => nav.navigate('MainTabs', { screen: 'Music' }) },
+          ].map((qa) => (
+            <Pressable key={qa.key} onPress={qa.onPress} accessibilityRole="button" style={{ width: '32%' }}>
+              <LinearGradient colors={qa.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 16, paddingVertical: 16, alignItems: 'center', justifyContent: 'center' }}>
+                <AText variant="sm">{qa.title}</AText>
+              </LinearGradient>
+            </Pressable>
+          ))}
+        </View>
+
+        {/* Daily Prompt CTA */}
+        <SectionHeader title="Today" />
+        <Card style={{ padding: 0, marginBottom: t.spacing.xl }} compactShadow>
+          <LinearGradient colors={mode==='light'? ['#84FAB0','#8FD3F4']: ['#1b3358','#24336C']} start={{x:0,y:0}} end={{x:1,y:1}} style={{ padding: t.spacing.lg, borderRadius: t.radii.lg }}>
+            <AText size={18} style={{ marginBottom: 6 }}>Daily prompt</AText>
+            <AText variant="xs" color={t.color.textDim} style={{ marginBottom: t.spacing.md }}>
+              {(() => {
+                const prompts=['What energized you today?','A small win I’m proud of…','Something I learned today…','What drained my energy?','One thing I’m grateful for…'];
+                const d=new Date(); const dayOfYear=Math.floor((d.getTime()-new Date(d.getFullYear(),0,0).getTime())/86400000);
+                return prompts[dayOfYear % prompts.length];
+              })()}
+            </AText>
+            <Pressable
+              onPress={() => {
+                try { Haptics.selectionAsync(); } catch {}
+                nav.navigate('MainTabs', { screen: 'Journal', params: { insert: 'Prompt: ' + (()=>{const p=['What energized you today?','A small win I’m proud of…','Something I learned today…','What drained my energy?','One thing I’m grateful for…']; const d=new Date(); const n=Math.floor((d.getTime()-new Date(d.getFullYear(),0,0).getTime())/86400000); return p[n%p.length];})() + '\n' } });
+              }}
+              accessibilityRole="button"
+              style={{ alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.15)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)' }}
+            >
+              <AText variant="xs">Write now</AText>
+            </Pressable>
+          </LinearGradient>
+        </Card>
+
         <SectionHeader title="Recommended" actionLabel="See all" onActionPress={() => {}} />
         <View>
           {!initLoaded && (
@@ -166,7 +225,7 @@ export default function HomeScreen() {
           ))}
         </ScrollView>
       </ScrollView>
-      <MiniPlayer onExpand={() => { Haptics.selectionAsync(); navigation.navigate('FullPlayer'); }} />
+      <MiniPlayer onExpand={() => { Haptics.selectionAsync(); nav.navigate('FullPlayer'); }} />
     </View>
   );
 }

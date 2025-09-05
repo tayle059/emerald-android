@@ -6,20 +6,31 @@ import { useTokens, useThemeMode } from 'src/theme/ThemeProvider';
 type Props = ViewProps & {
   blurred?: boolean;
   elevated?: boolean;
+  compactShadow?: boolean;
 };
 
-export default function Card({ style, children, blurred, elevated = true, ...rest }: Props) {
+export default function Card({ style, children, blurred, elevated = true, compactShadow = false, ...rest }: Props) {
   const t = useTokens();
   const { mode } = useThemeMode();
   const isLight = mode === 'light';
   const baseShadow = elevated
-    ? {
-        shadowColor: '#000',
-        shadowOpacity: 0.2,
-        shadowRadius: 12,
-        shadowOffset: { width: 0, height: 6 },
-        elevation: 6,
-      }
+    ? (
+        compactShadow
+          ? {
+              shadowColor: '#000',
+              shadowOpacity: 0.08,
+              shadowRadius: 1.5,
+              shadowOffset: { width: 0, height: 1 },
+              elevation: 1,
+            }
+          : {
+              shadowColor: '#000',
+              shadowOpacity: 0.2,
+              shadowRadius: 12,
+              shadowOffset: { width: 0, height: 6 },
+              elevation: 6,
+            }
+      )
     : null;
 
   const border = { borderWidth: 1, borderColor: isLight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.08)' } as const;
